@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compressing a 35B mixture-of-experts model · futuretenseflux</title>
+  <meta name="description" content="Pruning and quantizing Qwen4-35B-A3B to find which components its abilities depend on.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="../../assets/moe-BLxzy8xj.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/style-Byg29fQ3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/svg-CPkPArqA.js">
+  <link rel="stylesheet" crossorigin href="../../assets/style-Dv4T-Uvo.css">
+</head>
+<body>
+  <header><a href="../../">futuretenseflux</a></header>
+  <main>
+    <h1>Compressing a 35B mixture-of-experts model</h1>
+    <p class="lede">How much capability survives when a model has to run on far less compute, and which parts of it was its reasoning depending on?</p>
+    <dl class="facts">
+      <dt>Model</dt><dd>Qwen4-35B-A3B: a 35B language model that uses about 3B parameters per token</dd>
+      <dt>Status</dt><dd>In progress. Results will be added here once measured.</dd>
+      <dt>Year</dt><dd>2026</dd>
+    </dl>
+
+    <figure class="wide">
+      <div class="fig"><svg id="moe" role="img" aria-label="Forty layers, every fourth using sparse attention. Each layer has 256 experts, of which 8 are used for any one token."></svg></div>
+      <figcaption>The structure being compressed. Choose a layer. The filled experts only illustrate how few run per token; one more shared expert always runs.</figcaption>
+    </figure>
+
+    <h2>Approach</h2>
+    <ul>
+      <li>Remove routed experts that contribute little.</li>
+      <li>Remove whole layers.</li>
+      <li>Quantize what remains.</li>
+    </ul>
+    <p>Each step is a test of what the model depends on: compare reasoning before and after, and see what broke.</p>
+
+    <h2>Why this model</h2>
+    <p>It came out of my <a href="../scaling-study/">scaling study</a>: among open models near the size I was targeting, it scored best.</p>
+  </main>
+  <footer>
+    <a href="../../">All work</a>
+    <a href="../llm-v0/">Next: models from scratch</a>
+    <a href="https://github.com/futuretenseflux">GitHub</a>
+  </footer>
+</body>
+</html>

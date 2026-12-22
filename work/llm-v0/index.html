@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language models trained from scratch · futuretenseflux</title>
+  <meta name="description" content="0.5B and 1B parameter decoder-only language models, written and trained from scratch.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="../../assets/llm-CIjOKNQL.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/style-Byg29fQ3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/svg-CPkPArqA.js">
+  <link rel="stylesheet" crossorigin href="../../assets/style-Dv4T-Uvo.css">
+</head>
+<body>
+  <header><a href="../../">futuretenseflux</a></header>
+  <main>
+    <h1>Language models trained from scratch</h1>
+    <p class="lede">Two decoder-only language models, 0.5B and 1B parameters, built in PyTorch for math and science reasoning. I wrote the architecture and the data pipeline by hand, pretrained both, then post-trained them with supervised fine-tuning and reinforcement learning.</p>
+    <dl class="facts">
+      <dt>Code</dt><dd><a href="https://github.com/futuretenseflux/llm-v0">github.com/futuretenseflux/llm-v0</a> (pretraining)</dd>
+      <dt>Year</dt><dd>2026</dd>
+    </dl>
+
+    <h2>The data changes as the model learns</h2>
+    <p>Seven sources are sampled with weights that move smoothly over training: a short primer to warm up, broad web text next, then a steady shift towards papers and math.</p>
+    <figure class="wide">
+      <div class="fig"><svg id="curriculum" role="img" aria-label="Share of each of seven data sources over 20 billion tokens. Web falls from most of the mix to 2 percent; math and papers rise to 40 and 35 percent."></svg></div>
+      <figcaption>Sampling mix by tokens seen, computed from the schedule in the repository. It is designed over 20B tokens; the pretraining script is set to stop at 16B. The black wedge at the start is the primer. Hover or tap to read a point.</figcaption>
+    </figure>
+
+    <h2>Architecture</h2>
+    <p>The configuration in the repository is the 0.5B model.</p>
+    <table>
+      <tbody>
+        <tr><th scope="row">Layers</th><td>28 pre-norm decoder layers, width 1024</td></tr>
+        <tr><th scope="row">Attention</th><td>Grouped-query: 16 query heads over 8 key-value heads, head size 128</td></tr>
+        <tr><th scope="row">Positions</th><td>RoPE with base 50,000, raised to 1,000,000 in a separate long-context stage</td></tr>
+        <tr><th scope="row">Stability</th><td>RMSNorm on queries and keys (QK-norm)</td></tr>
+        <tr><th scope="row">Feed-forward</th><td>SwiGLU, width 3072</td></tr>
+        <tr><th scope="row">Vocabulary</th><td>50,176: a fork of the Galactica tokenizer with fill-in-the-middle and chat tokens, tied to the output head</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Training</h2>
+    <ul>
+      <li>Muon for the hidden weight matrices, AdamW for embeddings and norms.</li>
+      <li>bfloat16, micro-batched gradient accumulation, gradient clipping, cosine schedule with 3% warmup.</li>
+      <li>Fill-in-the-middle on 30% of code samples.</li>
+      <li>Memory-mapped token shards, so the corpus never has to fit in memory.</li>
+    </ul>
+  </main>
+  <footer>
+    <a href="../../">All work</a>
+    <a href="../scaling-study/">Next: scaling study</a>
+    <a href="https://github.com/futuretenseflux">GitHub</a>
+  </footer>
+</body>
+</html>
